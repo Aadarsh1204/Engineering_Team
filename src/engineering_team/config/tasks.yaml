@@ -1,0 +1,54 @@
+design_task:
+  description: >
+    Prepare a detailed technical design for a custom Image Captioning module.
+    1. Encoder: Specify a ResNet50 backbone with the final FC layer removed.
+    2. Embedding: Specify a linear layer to project CNN features into the LSTM embedding space.
+    3. Decoder: Specify an LSTM-based RNN that predicts tokens word-by-word.
+    Requirements: {requirements}
+  expected_output: >
+    A markdown document detailing the architecture, tensor dimensions, and class signatures.
+  agent: engineering_lead
+  output_file: output/{module_base_name}_design.md
+
+code_task:
+  description: >
+    Write the self-contained Python module '{module_name}.py'.
+    You must:
+    - Inherit from torch.nn.Module for both Encoder and Decoder.
+    - Use torchvision.models for the ResNet backbone.
+    - Implement a 'sample' or 'generate' method in the Decoder for inference.
+    - DO NOT use HuggingFace 'pipelines' or pre-trained captioning models.
+    - Write the code so it is ready for a training loop (provided by the user later).
+  expected_output: >
+    A single, executable Python module. NO backticks. NO markdown.
+  agent: backend_engineer
+  context:
+    - design_task
+  output_file: output/{module_name}.py
+
+frontend_task:
+  description: >
+    Write a Gradio application (app.py) that imports {class_name} from {module_name}.py and creates a UI.
+    REQUIREMENTS:
+    {requirements}
+  expected_output: >
+    A gradio UI in module app.py that demonstrates the given backend class.
+    The file should be ready so that it can be run as-is, in the same directory as the backend module, and it should import the backend class using 'from {module_name} import {class_name}'.
+    IMPORTANT: Output ONLY the raw Python code without any markdown formatting, code block delimiters, or backticks.
+    The output should be valid Python code that can be directly saved to a file and executed.
+  agent: frontend_engineer
+  context:
+    - code_task
+  output_file: output/app.py
+
+test_task:
+  description: >
+    Write unit tests for the given backend module {module_name}.py and create a test_{module_name}.py in the same directory as the backend module.
+  expected_output: >
+    A test_{module_name}.py module that tests the given backend module.
+    IMPORTANT: Output ONLY the raw Python code without any markdown formatting, code block delimiters, or backticks.
+    The output should be valid Python code that can be directly saved to a file and executed.
+  agent: test_engineer
+  context:
+    - code_task
+  output_file: output/test_{module_name}
